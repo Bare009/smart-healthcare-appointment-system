@@ -379,6 +379,16 @@ def get_doctor_by_name(doctor_name):
     return execute_query(query, (doctor_name,), fetch=True, fetch_one=True)
 
 
+def get_all_doctors_with_ids():
+    """Fetch all doctors with their IDs for login display."""
+    query = """
+    SELECT d.doctor_id, d.name
+    FROM doctors d
+    ORDER BY d.name
+    """
+    return execute_query(query, fetch=True) or []
+
+
 def update_appointment_status(appointment_id, new_status):
     """Update appointment status (Confirmed → Completed / Cancelled / No-show)."""
     query = "UPDATE appointments SET status = %s WHERE appointment_id = %s"

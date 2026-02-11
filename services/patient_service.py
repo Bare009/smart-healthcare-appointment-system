@@ -135,6 +135,28 @@ def get_patient_statistics():
     return stats
 
 
+def register_patient(first_name, last_name, gender, age, phone, password, allergies=None):
+    """
+    Register a brand-new patient with a password in one step.
+    Returns patient_id on success, None on failure (e.g. duplicate phone).
+    """
+    full_name = f"{first_name} {last_name or ''}".strip()
+    hashed = _hash_password(password)
+    query = """
+    INSERT INTO patients (first_name, last_name, full_name, gender, age, phone, allergies, password_hash)
+    VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+    """
+    params = (first_name, last_name or '', full_name, gender, age, phone, allergies or 'None', hashed)
+    try:
+        patient_id = execute_query(query, params)
+        if patient_id:
+            print(f"✅ Patient registered with password. ID: {patient_id}")
+        return patient_id
+    except Exception as e:
+        print(f"❌ Error registering patient: {e}")
+        return None
+
+
 def set_patient_password(patient_id, password):
     """Set a hashed password for patient login."""
     hashed = _hash_password(password)

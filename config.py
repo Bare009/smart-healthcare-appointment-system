@@ -17,6 +17,15 @@ DB_CONFIG = {
 # Gemini AI Configuration
 GEMINI_API_KEY = os.getenv('GEMINI_API_KEY')
 
+# Redis Configuration
+REDIS_CONFIG = {
+    'host': os.getenv('REDIS_HOST', 'localhost'),
+    'port': int(os.getenv('REDIS_PORT', 6379)),
+    'db': int(os.getenv('REDIS_DB', 0)),
+    'password': os.getenv('REDIS_PASSWORD', None),
+    'decode_responses': True
+}
+
 # Application Settings
 SYMPTOM_MIN_LENGTH = 50
 MAX_APPOINTMENTS_PER_DAY = 16

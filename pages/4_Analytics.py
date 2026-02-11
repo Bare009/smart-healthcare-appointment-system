@@ -13,6 +13,7 @@ from services.analytics_service import (
     get_daily_trends, get_urgency_distribution, get_specialization_demand,
     get_gender_age_stats, get_feedback_summary
 )
+from services.gemini_service import get_all_gemini_responses, get_gemini_response_count
 
 # Page config
 st.set_page_config(page_title="Analytics", page_icon="📊", layout="wide")
@@ -191,6 +192,40 @@ with st.expander("💾 DBMS Concepts Demonstrated"):
     | **Subqueries** | Overview counts from multiple tables |
     | **Multi-table JOINs** | Doctor workload (3 tables), specialization demand (3 tables) |
     | **CASE WHEN** | Status breakdown (confirmed/completed/cancelled) |
+    """)
+
+st.divider()
+
+# ═════════════════════════════════════
+#   REDIS: Gemini AI Response Log
+# ═════════════════════════════════════
+st.markdown("### 🧠 Gemini AI Response Log (Redis)")
+st.caption("Every AI diagnosis response is stored in Redis — a NoSQL key-value store.")
+
+response_count = get_gemini_response_count()
+st.metric("💾 Total Responses Stored in Redis", response_count)
+
+if response_count > 0:
+    responses = get_all_gemini_responses(limit=50)
+    if responses:
+        df_r = pd.DataFrame(responses)
+        # Reorder columns for clarity
+        col_order = [c for c in ['timestamp', 'source', 'predicted_disease', 'probability',
+                                  'urgency_level', 'urgency_reason', 'symptom_text'] if c in df_r.columns]
+        df_r = df_r[col_order]
+        df_r.columns = [c.replace('_', ' ').title() for c in df_r.columns]
+        st.dataframe(df_r, use_container_width=True, height=400)
+else:
+    st.info("No Gemini responses stored yet. Book an appointment to generate AI analyses.")
+
+with st.expander("💾 NoSQL Concepts Demonstrated"):
+    st.markdown("""
+    | Concept | Where Used |
+    |---------|------------|
+    | **Redis List** (`LPUSH`, `LRANGE`) | Chronological Gemini response log (`gemini:responses`) |
+    | **Redis Hash** (`HSET`) | Per-response lookup by timestamp (`gemini:response:<ts>`) |
+    | **LTRIM** | Keeps only latest 500 entries to manage memory |
+    | **NoSQL + SQL hybrid** | AI responses in Redis, structured data in MySQL |
     """)
 
 # ── Footer ──

@@ -7,7 +7,8 @@ import streamlit as st
 from datetime import date, timedelta
 from database.connection import initialize_pool
 from services.appointment_service import (
-    get_appointments_by_doctor, get_doctor_by_name, update_appointment_status
+    get_appointments_by_doctor, get_doctor_by_name, update_appointment_status,
+    get_all_doctors_with_ids
 )
 from services.medical_service import (
     create_medical_record, add_prescriptions_bulk,
@@ -166,11 +167,17 @@ if not st.session_state.doctor_logged_in:
     with center:
         st.markdown("#### Sign in with your credentials")
 
+        # Fetch doctors from DB to show IDs
+        db_doctors = get_all_doctors_with_ids()
+        doctor_id_map = {d['name']: d['doctor_id'] for d in db_doctors}
+
         with st.form("doctor_login_form"):
+            doctor_names = list(DOCTOR_CREDENTIALS.keys())
             doctor_name = st.selectbox(
                 "Select your name",
-                options=list(DOCTOR_CREDENTIALS.keys()),
+                options=doctor_names,
                 index=0,
+                format_func=lambda n: f"{n}  (ID: {doctor_id_map[n]})" if n in doctor_id_map else n,
             )
             password = st.text_input("Password", type="password", placeholder="Enter your password")
             login_btn = st.form_submit_button("🔑 Login", use_container_width=True, type="primary")

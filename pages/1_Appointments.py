@@ -193,7 +193,7 @@ else:
                         st.markdown(f"**Status:** {apt['status']}")
                     
                     with st.expander("🩺 View Details"):
-                        st.markdown(f"**Symptoms:**  \n{apt['symptom_text'][:200]}...")
+                        st.markdown(f"**Symptoms:**  \n{apt['symptom_text']}")
                         st.markdown(f"**🤖 AI Diagnosis:** {apt['predicted_disease']} ({apt['probability']}%)")
                         st.markdown(f"**Urgency Reason:** {apt['urgency_reason']}")
                         st.markdown(f"**👨‍⚕️ Doctor:** Dr. {apt['doctor_name']} ({apt['specialization']})")
@@ -222,7 +222,7 @@ else:
                         st.markdown(f"### 🟡 {apt['urgency_level']}/10")
                     
                     with st.expander("🩺 View Details"):
-                        st.markdown(f"**Symptoms:** {apt['symptom_text'][:150]}...")
+                        st.markdown(f"**Symptoms:** {apt['symptom_text']}")
                         st.markdown(f"**🤖 AI Diagnosis:** {apt['predicted_disease']} ({apt['probability']}%)")
                         st.markdown(f"**👨‍⚕️ Doctor:** Dr. {apt['doctor_name']} ({apt['specialization']})")
                         st.markdown(f"**📅 Scheduled:** {apt['appointment_date']} at {apt['appointment_time']}")
